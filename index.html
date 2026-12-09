@@ -496,8 +496,13 @@ function drawSlat(ctx,P,now,fixed,c){
   tris.sort((x,y)=>y.z-x.z);
   const day=document.documentElement.dataset.sky==='day',C0=day?[34,46,58]:[30,42,54],C1=day?[190,220,218]:[200,226,222];
   ctx.lineJoin='round';
-  for(const t of tris){const dt_=t.n[0]*LV[0]+t.n[1]*LV[1]+t.n[2]*LV[2],lam=Math.pow((Math.abs(dt_)*.8+(dt_>0?.2:0)),1.5),k=Math.max(0,Math.min(1,.04+.96*lam+t.tone)),col=C0.map((v,i)=>Math.round(v+(C1[i]-v)*k)),pp=t.p.map(P);
-    ctx.fillStyle=`rgb(${col})`;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(pp[0][0],pp[0][1]);ctx.lineTo(pp[1][0],pp[1][1]);ctx.lineTo(pp[2][0],pp[2][1]);ctx.closePath();ctx.fill();ctx.stroke()}}
+  const p0=projZ([0,0,0],c),VV=nrm([projZ([1,0,0],c)-p0,projZ([0,1,0],c)-p0,projZ([0,0,1],c)-p0]),ink=day?'40,70,95':'215,240,255',tint=day?'120,170,205':'150,200,225';
+  ctx.save();ctx.lineJoin='round';
+  for(const t of tris){const dt_=t.n[0]*LV[0]+t.n[1]*LV[1]+t.n[2]*LV[2],fv=Math.abs(t.n[0]*VV[0]+t.n[1]*VV[1]+t.n[2]*VV[2]),fr=Math.pow(1-fv,2),sp=Math.pow(Math.max(0,dt_),6),pp=t.p.map(P);
+    ctx.beginPath();ctx.moveTo(pp[0][0],pp[0][1]);ctx.lineTo(pp[1][0],pp[1][1]);ctx.lineTo(pp[2][0],pp[2][1]);ctx.closePath();
+    ctx.fillStyle=`rgba(${tint},${(.09+.16*fr+.22*sp).toFixed(3)})`;ctx.fill();
+    ctx.strokeStyle=`rgba(${ink},${(.14+.5*fr+.3*sp).toFixed(3)})`;ctx.lineWidth=.5;ctx.stroke()}
+  ctx.restore()}
 function drawBird(ctx,P,now,fixed){
   const d=fixed?[1,0,0]:now.d,l=fixed?[0,0,1]:now.l;
   const W3=v=>[v[0]*d[0]+v[2]*l[0],v[1],v[0]*d[2]+v[2]*l[2]];
