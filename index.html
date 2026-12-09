@@ -471,33 +471,31 @@ function drawSlat(ctx,P,now,fixed,c){
   const d=fixed?[1,0,0]:now.d,l=fixed?[0,0,1]:now.l,W3=v=>[v[0]*d[0]+v[2]*l[0],v[1],v[0]*d[2]+v[2]*l[2]];
   const pt=now.pt||0,F=now.up?hvF(now):[Math.cos(pt),Math.sin(pt),0],U=now.up?hvU(now):[-Math.sin(pt),Math.cos(pt),0],Lt=[0,0,1];
   const at=(p,...v)=>{let q=p;for(let i=0;i<v.length;i+=2)q=add(q,mul(v[i],v[i+1]));return q},lerp=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
-  const tris=[],LV=nrm([.35,.85,-.45]),O=[0,0,0];
-  const tri=(a,b,e,tone)=>{const A=W3(a),B=W3(b),E=W3(e),n=nrm(crs(sub(B,A),sub(E,A))),z=(projZ(A,c)+projZ(B,c)+projZ(E,c))/3;tris.push({p:[A,B,E],n,z,tone:tone||0})};
-  const quad=(a,b,e,g,t)=>{tri(a,b,e,t);tri(a,e,g,t)};
-  // feather kite with a center crease
-  const feather=(base,dir,side,len,w,nrmv,t)=>{const tip=add(base,mul(dir,len)),m=add(base,mul(dir,len*.38)),L=add(m,mul(side,-w)),R=add(m,mul(side,w)),cr=add(add(base,mul(dir,len*.55)),mul(nrmv,len*.06));tri(base,L,cr,t);tri(L,tip,cr,t);tri(base,cr,R,t+.08);tri(cr,tip,R,t+.08)};
-  const wing=sd=>{const T=[now.tipB[0],now.tipB[1],now.tipB[2]*sd],S0=at(O,Lt,.06*sd,U,.03),E=at(lerp(S0,T,.45),U,.06,F,.04),sp=nrm(sub(T,S0)),nv0=nrm(crs(sp,F)),nv=nv0[1]*sd>=0?nv0:mul(nv0,-1);
-    const lead=f=>f<.45?lerp(S0,E,f/.45):lerp(E,T,(f-.45)/.55);
-    // primaries
-    for(let i=0;i<9;i++){const f=.5+.5*i/8,b0=lead(f),dir=nrm(add(mul(F,-1),mul(sp,.25+.9*f*f))),len=.26+.24*(1-Math.abs(f-.82)*1.6);feather(add(b0,mul(F,-.02)),dir,nrm(crs(nv,dir)),len*1.1,.045,nv,-.12)}
-    // secondaries
-    for(let i=0;i<9;i++){const f=.06+.48*i/8,b0=lead(f),dir=nrm(add(mul(F,-1),mul(sp,.15))),len=.24+.04*Math.sin(i);feather(add(b0,mul(F,-.03)),dir,nrm(crs(nv,dir)),len,.05,nv,-.04)}
-    // coverts
-    for(let i=0;i<11;i++){const f=.02+.86*i/10,b0=lead(f),dir=nrm(add(mul(F,-1),mul(sp,.3*f))),len=.11+.04*(1-f);feather(add(b0,mul(nv,.008)),dir,nrm(crs(nv,dir)),len*1.2,.045,nv,.12)}
-    // leading edge strip
-    for(let i=0;i<8;i++){const f0=i/8,f1=(i+1)/8,a=lead(f0),b=lead(f1);quad(add(a,mul(F,.025)),add(b,mul(F,.02)),add(b,mul(F,-.03)),add(a,mul(F,-.035)),.2)}};
-  // low-poly body: rings lofted head→tail
-  const R=[[.40,.032],[.30,.05],[.16,.078],[0,.082],[-.16,.07],[-.30,.045],[-.40,.025]],NS=6,rings=R.map(([x,r],ri)=>{const out=[];for(let k=0;k<NS;k++){const a=k/NS*TAU+(ri%2?Math.PI/NS:0);out.push(at(O,F,x,U,Math.cos(a)*r*.9+.01,Lt,Math.sin(a)*r))}return out});
-  for(let r=0;r<rings.length-1;r++)for(let k=0;k<NS;k++){const a=rings[r][k],b=rings[r][(k+1)%NS],e=rings[r+1][(k+1)%NS],g=rings[r+1][k];tri(a,b,g,.1);tri(b,e,g,.1)}
-  const head=at(O,F,.47,U,.02),beak=at(O,F,.62,U,-.005);for(let k=0;k<NS;k++){tri(rings[0][k],head,rings[0][(k+1)%NS],.12)}
-  const bk=[at(O,F,.45,U,.032),at(O,F,.45,Lt,.018,U,.0),at(O,F,.45,Lt,-.018,U,.0),at(O,F,.45,U,-.01)];tri(bk[0],bk[1],beak,.3);tri(bk[0],beak,bk[2],.3);tri(bk[1],bk[3],beak,.22);tri(bk[2],beak,bk[3],.22);
-  const tl=at(O,F,-.38,U,.01);for(let i=0;i<7;i++){const a=(i/6-.5)*.8,dir=nrm(add(mul(F,-1),mul(Lt,Math.sin(a)))),nv=U;feather(tl,dir,nrm(crs(nv,dir)),.3-.06*Math.abs(i-3)/3,.04,nv,0)}
+  const O=[0,0,0],LV=nrm([.3,.85,-.45]),Q=[];
+  const quad=(a,b,e,g,tone)=>{const A=W3(a),B=W3(b),E=W3(e),G=W3(g),n=nrm(crs(sub(E,A),sub(G,B))),z=(projZ(A,c)+projZ(B,c)+projZ(E,c)+projZ(G,c))/4;Q.push({p:[A,B,E,G],n,z,tone:tone||0})};
+  const grid=(pt_,ni,nk,tone)=>{for(let i=0;i<ni;i++)for(let k=0;k<nk;k++)quad(pt_(i,k),pt_(i+1,k),pt_(i+1,k+1),pt_(i,k+1),tone)};
+  // smooth wings with soft scalloped trailing edge
+  const wing=sd=>{const T=[now.tipB[0],now.tipB[1],now.tipB[2]*sd],S0=at(O,Lt,.05*sd,U,.02),E=at(lerp(S0,T,.42),U,.05,F,.03);
+    const lead=f=>{const a=f<.42?lerp(S0,E,f/.42):lerp(E,T,(f-.42)/.58);return a};
+    const sp=nrm(sub(T,S0)),NS=34,NC=5;
+    const ch=f=>{const base=.3*(1-f)+.12*Math.sin(Math.PI*Math.min(1,f*1.05))+.04;const tipR=f>.85?Math.sqrt(Math.max(0,1-Math.pow((f-.85)/.15,2))):1;return base*tipR},
+      sc=f=>f>.12?1-.07*Math.pow(Math.abs(Math.sin(Math.PI*f*11)),.6):1,
+      back=f=>nrm(add(mul(F,-1),mul(sp,.5*f*f)));
+    grid((i,k)=>{const f=i/NS,kk=k/NC,L=lead(f),len=ch(f)*(kk>=1?sc(f):1);return at(L,back(f),len*kk,U,.035*Math.sin(Math.PI*kk)*(1-f*.6))},NS,NC,0)};
+  // smooth body (lofted)
+  const prof=[[.46,0],[.43,.03],[.38,.055],[.3,.07],[.2,.066],[.12,.072],[0,.085],[-.14,.08],[-.26,.06],[-.36,.035],[-.42,.012]];
+  const rad=x=>{for(let i=0;i<prof.length-1;i++){const[a,ra]=prof[i],[b,rb]=prof[i+1];if(x<=a&&x>=b){const t=(a-x)/(a-b),s=t*t*(3-2*t);return ra+(rb-ra)*s}}return 0};
+  const NL=24,NR=18,X0=.46,X1=-.42;
+  grid((i,k)=>{const x=X0+(X1-X0)*i/NL,r=rad(x),a=TAU*k/NR;return at(O,F,x,U,Math.sin(a)*r*.92+.008*Math.sin(Math.PI*i/NL),Lt,Math.cos(a)*r)},NL,NR,.04);
+  // beak
+  const bt=at(O,F,.55,U,-.006),bb=at(O,F,.44,U,.004);for(let k=0;k<8;k++){const a0=TAU*k/8,a1=TAU*(k+1)/8,r=.016;quad(at(bb,U,Math.sin(a0)*r,Lt,Math.cos(a0)*r),at(bb,U,Math.sin(a1)*r,Lt,Math.cos(a1)*r),bt,bt,.15)}
+  // soft fan tail
+  const tl=at(O,F,-.36,U,.01);grid((i,k)=>{const a=(i/10-.5)*.9,dir=nrm(add(mul(F,-1),mul(Lt,Math.sin(a)))),len=(.26-.05*Math.abs(i/10-.5)*2)*(k/3)*(k===3?1-.06*Math.abs(Math.sin(i*Math.PI/2)):1);return at(tl,dir,len,U,.01*(k/3))},10,3,0);
   wing(1);wing(-1);
-  tris.sort((x,y)=>y.z-x.z);
-  const day=document.documentElement.dataset.sky==='day',C0=day?[34,46,58]:[30,42,54],C1=day?[190,220,218]:[200,226,222];
-  ctx.lineJoin='round';
-  for(const t of tris){const dt_=t.n[0]*LV[0]+t.n[1]*LV[1]+t.n[2]*LV[2],lam=Math.pow((Math.abs(dt_)*.8+(dt_>0?.2:0)),1.5),k=Math.max(0,Math.min(1,.04+.96*lam+t.tone)),col=C0.map((v,i)=>Math.round(v+(C1[i]-v)*k)),pp=t.p.map(P);
-    ctx.fillStyle=`rgb(${col})`;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(pp[0][0],pp[0][1]);ctx.lineTo(pp[1][0],pp[1][1]);ctx.lineTo(pp[2][0],pp[2][1]);ctx.closePath();ctx.fill();ctx.stroke()}}
+  Q.sort((x,y)=>y.z-x.z);
+  const day=document.documentElement.dataset.sky==='day',C0=day?[70,86,100]:[60,76,90],C1=day?[214,230,236]:[222,234,238];
+  for(const q of Q){const dt=q.n[0]*LV[0]+q.n[1]*LV[1]+q.n[2]*LV[2],lam=.5+.5*Math.abs(dt)*(dt>0?1:.75),k=Math.max(0,Math.min(1,.12+.88*lam*lam+q.tone)),col=C0.map((v,i)=>Math.round(v+(C1[i]-v)*k)),pp=q.p.map(P);
+    ctx.fillStyle=ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(pp[0][0],pp[0][1]);for(let i=1;i<4;i++)ctx.lineTo(pp[i][0],pp[i][1]);ctx.closePath();ctx.fill();ctx.stroke()}}
 function drawBird(ctx,P,now,fixed){
   const d=fixed?[1,0,0]:now.d,l=fixed?[0,0,1]:now.l;
   const W3=v=>[v[0]*d[0]+v[2]*l[0],v[1],v[0]*d[2]+v[2]*l[2]];
